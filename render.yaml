@@ -1,0 +1,17 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# Deploys Fruit Picker as a single Node web service. The build compiles the shared
+# package, the Socket.IO server, and the React client; the server then serves the built
+# client itself (see server/src/index.ts), so there's exactly one public URL and no
+# cross-origin/CORS setup to wire up between separate services.
+services:
+  - type: web
+    name: fruit-picker
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
