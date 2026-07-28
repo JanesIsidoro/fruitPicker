@@ -124,6 +124,21 @@ button:not(:disabled):active {
   padding-top: 2rem;
 }
 
+.mute-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  line-height: 1;
+  background: var(--panel);
+  color: var(--text);
+}
+
 .host-lobby {
   display: flex;
   flex-direction: column;

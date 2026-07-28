@@ -7,6 +7,7 @@ import {
   MAX_ROUNDS,
   ROUND_DURATION_OPTIONS_MS,
 } from '@fruitpicker/shared';
+import { unlockAudio } from '../audio/soundEngine';
 import { formatRoundDuration } from '../lib/formatRoundDuration';
 import { socket } from '../socket';
 
@@ -17,6 +18,7 @@ export function HomePage() {
   const [roundDurationMs, setRoundDurationMs] = useState(DEFAULT_ROUND_DURATION_MS);
 
   const handleStartSession = () => {
+    unlockAudio();
     setCreating(true);
     socket.connect();
     socket.emit(EVENTS.HOST_CREATE_SESSION, { totalRounds, roundDurationMs }, (res) => {
