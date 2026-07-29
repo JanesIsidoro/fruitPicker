@@ -19,6 +19,7 @@ import { MuteToggle } from '../components/host/MuteToggle';
 import { QrJoinPanel } from '../components/host/QrJoinPanel';
 import { RoundEndScreen } from '../components/host/RoundEndScreen';
 import { BoardGrid } from '../components/shared/BoardGrid';
+import { FruitLegend } from '../components/shared/FruitLegend';
 import { Leaderboard } from '../components/shared/Leaderboard';
 import { useGameSession } from '../hooks/useGameSession';
 import { formatRoundDuration } from '../lib/formatRoundDuration';
@@ -124,7 +125,8 @@ export function HostPage() {
             Round {session.currentRound} of {session.totalRounds}
           </p>
           <CountdownTimer remainingMs={session.remainingMs} />
-          <BoardGrid rows={session.boardRows} cols={session.boardCols} activeFruit={session.activeFruit} />
+          <FruitLegend />
+          <BoardGrid rows={session.boardRows} cols={session.boardCols} activeFruits={session.activeFruits} />
           <Leaderboard players={session.players} />
         </div>
       )}

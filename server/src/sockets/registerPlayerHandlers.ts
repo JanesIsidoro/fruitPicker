@@ -2,14 +2,13 @@ import type { Socket } from 'socket.io';
 import {
   EVENTS,
   FRUIT_CLAIM_DELAY_MS,
-  MAX_PLAYERS,
   NICKNAME_MAX_LEN,
   NICKNAME_MIN_LEN,
   type ClientToServerEvents,
   type ServerToClientEvents,
 } from '@fruitpicker/shared';
 import { createPlayer, touchSession } from '../game/GameSession.js';
-import { resolvePick, spawnFruit } from '../game/fruitLogic.js';
+import { resolvePick, spawnSingleFruit } from '../game/fruitLogic.js';
 import type { SessionManager } from '../game/SessionManager.js';
 import {
   broadcastFruitClaimed,
@@ -53,10 +52,6 @@ export function registerPlayerHandlers(io: IOServer, socket: IOSocket, sessionMa
       ack({ ok: false, reason: 'GAME_ALREADY_STARTED' });
       return;
     }
-    if (session.players.size >= MAX_PLAYERS) {
-      ack({ ok: false, reason: 'SESSION_FULL' });
-      return;
-    }
     const nicknameTaken = Array.from(session.players.values()).some(
       (p) => p.nickname.toLowerCase() === nickname.toLowerCase(),
     );
@@ -90,13 +85,13 @@ export function registerPlayerHandlers(io: IOServer, socket: IOSocket, sessionMa
     }
 
     touchSession(session);
-    broadcastFruitClaimed(io, session, req.fruitId, result.player.id, result.player.nickname);
+    broadcastFruitClaimed(io, session, req.fruitId, result.emoji, result.points, result.player.id, result.player.nickname);
     ack({ ok: true });
 
     session.spawnTimer = setTimeout(() => {
       if (session.status !== 'playing') return;
-      spawnFruit(session);
-      broadcastFruitSpawned(io, session);
+      const fruit = spawnSingleFruit(session);
+      if (fruit) broadcastFruitSpawned(io, session, [fruit]);
     }, FRUIT_CLAIM_DELAY_MS);
   });
 

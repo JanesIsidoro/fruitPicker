@@ -1,4 +1,5 @@
 import { randomUUID, randomInt } from 'node:crypto';
+import { FRUIT_TYPES } from '@fruitpicker/shared';
 import type { GameStatus } from '@fruitpicker/shared';
 
 export interface Player {
@@ -6,6 +7,7 @@ export interface Player {
   socketId: string | null;
   nickname: string;
   score: number;
+  fruitCounts: Record<string, number>;
   connected: boolean;
 }
 
@@ -27,7 +29,7 @@ export interface GameSession {
   currentRound: number;
   roundDurationMs: number;
   players: Map<string, Player>;
-  activeFruit: ActiveFruit | null;
+  activeFruits: ActiveFruit[];
   roundEndsAt: number | null;
   endedAt: number | null;
   endTimer: NodeJS.Timeout | null;
@@ -66,7 +68,7 @@ export function createGameSession(
     currentRound: 0,
     roundDurationMs,
     players: new Map(),
-    activeFruit: null,
+    activeFruits: [],
     roundEndsAt: null,
     endedAt: null,
     endTimer: null,
@@ -76,12 +78,17 @@ export function createGameSession(
   };
 }
 
+function createEmptyFruitCounts(): Record<string, number> {
+  return Object.fromEntries(FRUIT_TYPES.map((f) => [f.emoji, 0]));
+}
+
 export function createPlayer(nickname: string, socketId: string | null): Player {
   return {
     id: randomUUID(),
     socketId,
     nickname,
     score: 0,
+    fruitCounts: createEmptyFruitCounts(),
     connected: true,
   };
 }

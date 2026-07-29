@@ -4,6 +4,7 @@ import { EVENTS } from '@fruitpicker/shared';
 import { EndScreenPlayer } from '../components/player/EndScreenPlayer';
 import { OwnScoreBadge } from '../components/player/OwnScoreBadge';
 import { BoardGrid } from '../components/shared/BoardGrid';
+import { FruitLegend } from '../components/shared/FruitLegend';
 import { Leaderboard } from '../components/shared/Leaderboard';
 import { useGameSession } from '../hooks/useGameSession';
 import { socket } from '../socket';
@@ -26,8 +27,8 @@ export function PlayerPage() {
   const me = session.players.find((p) => p.id === playerId);
 
   const handleCellClick = (row: number, col: number) => {
-    const fruit = session.activeFruit;
-    if (!fruit || fruit.row !== row || fruit.col !== col) return;
+    const fruit = session.activeFruits.find((f) => f.row === row && f.col === col);
+    if (!fruit) return;
     socket.emit(
       EVENTS.PLAYER_PICK,
       { sessionId, playerId, fruitId: fruit.fruitId, clientSentAt: Date.now() },
@@ -50,12 +51,13 @@ export function PlayerPage() {
           <p className="player-round-label">
             Round {session.currentRound} of {session.totalRounds}
           </p>
-          <OwnScoreBadge nickname={me?.nickname ?? ''} score={me?.score ?? 0} />
+          <OwnScoreBadge nickname={me?.nickname ?? ''} score={me?.score ?? 0} fruitCounts={me?.fruitCounts ?? {}} />
+          <FruitLegend />
           <p className="pick-feedback">{feedback ?? ' '}</p>
           <BoardGrid
             rows={session.boardRows}
             cols={session.boardCols}
-            activeFruit={session.activeFruit}
+            activeFruits={session.activeFruits}
             onCellClick={handleCellClick}
           />
           <Leaderboard players={session.players} highlightPlayerId={playerId} />

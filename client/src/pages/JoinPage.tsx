@@ -7,7 +7,6 @@ import { socket } from '../socket';
 const REASON_MESSAGES: Record<JoinFailureReason, string> = {
   SESSION_NOT_FOUND: 'This game session was not found. Ask the host for a fresh QR code.',
   GAME_ALREADY_STARTED: 'This game has already started — wait for the next one!',
-  SESSION_FULL: 'This session is full.',
   DUPLICATE_NICKNAME: 'That nickname is already taken — try another.',
   INVALID_NICKNAME: 'Please enter a nickname (up to 20 characters).',
 };

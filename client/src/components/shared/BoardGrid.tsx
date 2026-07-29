@@ -1,31 +1,35 @@
-import type { ActiveFruitView } from '@fruitpicker/shared';
+import { FRUIT_POINTS, type ActiveFruitView } from '@fruitpicker/shared';
 
 interface BoardGridProps {
   rows: number;
   cols: number;
-  activeFruit: ActiveFruitView | null;
+  activeFruits: ActiveFruitView[];
   onCellClick?: (row: number, col: number) => void;
 }
 
-export function BoardGrid({ rows, cols, activeFruit, onCellClick }: BoardGridProps) {
+export function BoardGrid({ rows, cols, activeFruits, onCellClick }: BoardGridProps) {
   const interactive = Boolean(onCellClick);
+  const fruitByCell = new Map(activeFruits.map((f) => [`${f.row},${f.col}`, f]));
 
   const cells = Array.from({ length: rows * cols }, (_, i) => {
     const row = Math.floor(i / cols);
     const col = i % cols;
-    const hasFruit = activeFruit?.row === row && activeFruit?.col === col;
+    const fruit = fruitByCell.get(`${row},${col}`);
     return (
       <div
         key={i}
         role={interactive ? 'button' : undefined}
         className={
-          'board-cell' +
-          (hasFruit ? ' board-cell--fruit' : '') +
-          (interactive ? ' board-cell--interactive' : '')
+          'board-cell' + (fruit ? ' board-cell--fruit' : '') + (interactive ? ' board-cell--interactive' : '')
         }
         onClick={interactive ? () => onCellClick!(row, col) : undefined}
       >
-        {hasFruit ? activeFruit!.emoji : ''}
+        {fruit && (
+          <span className="board-cell-fruit">
+            <span className="board-cell-emoji">{fruit.emoji}</span>
+            <span className="board-cell-points">{FRUIT_POINTS[fruit.emoji]}</span>
+          </span>
+        )}
       </div>
     );
   });

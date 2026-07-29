@@ -6,7 +6,7 @@ import {
   type ServerToClientEvents,
   type SessionStatePayload,
 } from '@fruitpicker/shared';
-import type { GameSession } from '../game/GameSession.js';
+import type { ActiveFruit, GameSession } from '../game/GameSession.js';
 import { computeStandings } from '../game/timer.js';
 
 export type IOServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -16,6 +16,7 @@ export function toPlayerViews(session: GameSession): PlayerView[] {
     id: p.id,
     nickname: p.nickname,
     score: p.score,
+    fruitCounts: { ...p.fruitCounts },
     connected: p.connected,
   }));
 }
@@ -34,20 +35,24 @@ export function broadcastGameStarted(io: IOServer, session: GameSession): void {
   });
 }
 
-export function broadcastFruitSpawned(io: IOServer, session: GameSession): void {
-  if (!session.activeFruit) return;
-  io.to(session.id).emit(EVENTS.FRUIT_SPAWNED, session.activeFruit);
+export function broadcastFruitSpawned(io: IOServer, session: GameSession, fruits: ActiveFruit[]): void {
+  if (fruits.length === 0) return;
+  io.to(session.id).emit(EVENTS.FRUIT_SPAWNED, fruits);
 }
 
 export function broadcastFruitClaimed(
   io: IOServer,
   session: GameSession,
   fruitId: string,
+  emoji: string,
+  points: number,
   winnerPlayerId: string,
   winnerNickname: string,
 ): void {
   io.to(session.id).emit(EVENTS.FRUIT_CLAIMED, {
     fruitId,
+    emoji,
+    points,
     winnerPlayerId,
     winnerNickname,
     players: toPlayerViews(session),
@@ -84,7 +89,7 @@ export function buildSessionState(session: GameSession): SessionStatePayload {
     totalRounds: session.totalRounds,
     roundDurationMs: session.roundDurationMs,
     players: toPlayerViews(session),
-    activeFruit: session.activeFruit,
+    activeFruits: session.activeFruits,
     roundEndsAt: session.roundEndsAt,
     standings,
     winnerPlayerIds,

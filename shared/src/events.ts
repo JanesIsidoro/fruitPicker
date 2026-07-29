@@ -88,7 +88,7 @@ export interface SessionStatePayload {
   totalRounds: number;
   roundDurationMs: number;
   players: PlayerView[];
-  activeFruit: ActiveFruitView | null;
+  activeFruits: ActiveFruitView[];
   roundEndsAt: number | null;
   standings: StandingEntry[] | null;
   winnerPlayerIds: string[] | null;
@@ -102,10 +102,12 @@ export interface GameStartedPayload {
   totalRounds: number;
 }
 
-export type FruitSpawnedPayload = ActiveFruitView;
+export type FruitSpawnedPayload = ActiveFruitView[];
 
 export interface FruitClaimedPayload {
   fruitId: string;
+  emoji: string;
+  points: number;
   winnerPlayerId: string;
   winnerNickname: string;
   players: PlayerView[];

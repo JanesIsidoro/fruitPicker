@@ -17,7 +17,7 @@ export function startRound(session: GameSession, onRoundTimeout: (session: GameS
 export function endCurrentRound(session: GameSession): { isFinalRound: boolean } {
   if (session.status === 'ended') return { isFinalRound: true };
 
-  session.activeFruit = null;
+  session.activeFruits = [];
   if (session.endTimer) {
     clearTimeout(session.endTimer);
     session.endTimer = null;
@@ -54,7 +54,7 @@ export function computeStandings(session: GameSession): {
       rank = idx + 1;
       prevScore = p.score;
     }
-    return { playerId: p.id, nickname: p.nickname, score: p.score, rank };
+    return { playerId: p.id, nickname: p.nickname, score: p.score, fruitCounts: { ...p.fruitCounts }, rank };
   });
 
   const topScore = sorted.length > 0 ? sorted[0].score : 0;

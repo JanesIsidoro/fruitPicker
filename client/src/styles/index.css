@@ -252,6 +252,27 @@ button:not(:disabled):active {
   animation: pop 0.2s ease;
 }
 
+.board-cell-fruit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.board-cell-emoji {
+  font-size: 1em;
+}
+
+.board-cell-points {
+  font-size: 0.28em;
+  font-weight: 700;
+  color: var(--text-dim);
+  background: #00000040;
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
+  margin-top: 0.15em;
+}
+
 .board-cell--interactive {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -285,10 +306,21 @@ button:not(:disabled):active {
 
 .leaderboard-row {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.2rem;
   background: var(--panel);
   padding: 0.5rem 1rem;
   border-radius: 10px;
+}
+
+.leaderboard-row-main {
+  display: flex;
+  justify-content: space-between;
+}
+
+.leaderboard-breakdown {
+  font-size: 0.85rem;
+  color: var(--text-dim);
 }
 
 .leaderboard-row--me {
@@ -328,6 +360,39 @@ button:not(:disabled):active {
 .own-score-badge-score {
   font-size: 3.5rem;
   font-weight: 800;
+}
+
+.own-score-badge-breakdown {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+}
+
+/* Fruit legend (shared) */
+.fruit-legend {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.fruit-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+.fruit-legend-points {
+  font-weight: 700;
+  color: var(--text-dim);
 }
 
 .pick-feedback {
@@ -373,10 +438,21 @@ button:not(:disabled):active {
 
 .end-screen-standings li {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.2rem;
   background: var(--panel);
   padding: 0.5rem 1rem;
   border-radius: 10px;
+}
+
+.end-screen-standings-main {
+  display: flex;
+  justify-content: space-between;
+}
+
+.end-screen-standings-breakdown {
+  font-size: 0.85rem;
+  color: var(--text-dim);
 }
 
 .end-screen-restart {

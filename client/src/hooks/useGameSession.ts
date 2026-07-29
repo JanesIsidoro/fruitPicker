@@ -4,6 +4,7 @@ import {
   DEFAULT_TOTAL_ROUNDS,
   EVENTS,
   type ActiveFruitView,
+  type FruitClaimedPayload,
   type GameStatus,
   type PlayerView,
   type StandingEntry,
@@ -12,6 +13,8 @@ import { socket } from '../socket';
 
 export interface LastClaim {
   fruitId: string;
+  emoji: string;
+  points: number;
   winnerPlayerId: string;
   winnerNickname: string;
 }
@@ -24,7 +27,7 @@ interface GameSessionState {
   totalRounds: number;
   roundDurationMs: number;
   players: PlayerView[];
-  activeFruit: ActiveFruitView | null;
+  activeFruits: ActiveFruitView[];
   roundEndsAt: number | null;
   standings: StandingEntry[] | null;
   winnerPlayerIds: string[] | null;
@@ -40,7 +43,7 @@ const initialState: GameSessionState = {
   totalRounds: DEFAULT_TOTAL_ROUNDS,
   roundDurationMs: DEFAULT_ROUND_DURATION_MS,
   players: [],
-  activeFruit: null,
+  activeFruits: [],
   roundEndsAt: null,
   standings: null,
   winnerPlayerIds: null,
@@ -66,7 +69,7 @@ export function useGameSession(sessionId: string | undefined) {
         totalRounds: res.totalRounds,
         roundDurationMs: res.roundDurationMs,
         players: res.players,
-        activeFruit: res.activeFruit,
+        activeFruits: res.activeFruits,
         roundEndsAt: res.roundEndsAt,
         standings: res.standings,
         winnerPlayerIds: res.winnerPlayerIds,
@@ -103,20 +106,17 @@ export function useGameSession(sessionId: string | undefined) {
         winnerPlayerIds: null,
         lastClaim: null,
       }));
-    const onFruitSpawned = (fruit: ActiveFruitView) =>
-      setState((p) => ({ ...p, activeFruit: fruit, lastClaim: null }));
-    const onFruitClaimed = (payload: {
-      fruitId: string;
-      winnerPlayerId: string;
-      winnerNickname: string;
-      players: PlayerView[];
-    }) =>
+    const onFruitSpawned = (fruits: ActiveFruitView[]) =>
+      setState((p) => ({ ...p, activeFruits: [...p.activeFruits, ...fruits], lastClaim: null }));
+    const onFruitClaimed = (payload: FruitClaimedPayload) =>
       setState((p) => ({
         ...p,
-        activeFruit: null,
+        activeFruits: p.activeFruits.filter((f) => f.fruitId !== payload.fruitId),
         players: payload.players,
         lastClaim: {
           fruitId: payload.fruitId,
+          emoji: payload.emoji,
+          points: payload.points,
           winnerPlayerId: payload.winnerPlayerId,
           winnerNickname: payload.winnerNickname,
         },
@@ -125,7 +125,7 @@ export function useGameSession(sessionId: string | undefined) {
       setState((p) => ({
         ...p,
         status: 'roundEnd',
-        activeFruit: null,
+        activeFruits: [],
         currentRound: payload.round,
         totalRounds: payload.totalRounds,
         players: payload.players,
@@ -134,7 +134,7 @@ export function useGameSession(sessionId: string | undefined) {
       setState((p) => ({
         ...p,
         status: 'ended',
-        activeFruit: null,
+        activeFruits: [],
         standings: payload.standings,
         winnerPlayerIds: payload.winnerPlayerIds,
       }));

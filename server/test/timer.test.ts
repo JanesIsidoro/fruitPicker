@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FRUIT_POINTS } from '@fruitpicker/shared';
 import { createGameSession, createPlayer } from '../src/game/GameSession.js';
-import { resolvePick, spawnFruit } from '../src/game/fruitLogic.js';
+import { resolvePick, spawnSingleFruit } from '../src/game/fruitLogic.js';
 import { computeStandings, endCurrentRound, startRound } from '../src/game/timer.js';
 
 const ROUND_DURATION_MS = 60_000;
@@ -51,7 +52,7 @@ describe('endCurrentRound — single-round game (legacy default)', () => {
 
     expect(isFinalRound).toBe(true);
     expect(session.status).toBe('ended');
-    expect(session.activeFruit).toBeNull();
+    expect(session.activeFruits).toEqual([]);
   });
 });
 
@@ -65,7 +66,7 @@ describe('endCurrentRound — multi-round game', () => {
 
     expect(isFinalRound).toBe(false);
     expect(session.status).toBe('roundEnd');
-    expect(session.activeFruit).toBeNull();
+    expect(session.activeFruits).toEqual([]);
   });
 
   it('ends the game only once currentRound reaches totalRounds', () => {
@@ -94,20 +95,20 @@ describe('endCurrentRound — multi-round game', () => {
 
     session.currentRound = 1;
     startRound(session, () => {});
-    const fruit = spawnFruit(session);
+    const fruit = spawnSingleFruit(session)!;
     resolvePick(session, player.id, fruit.fruitId);
     endCurrentRound(session);
 
-    expect(player.score).toBe(1);
+    expect(player.score).toBe(FRUIT_POINTS[fruit.emoji]);
     expect(session.status).toBe('roundEnd');
 
     session.currentRound = 2;
     startRound(session, () => {});
-    const fruit2 = spawnFruit(session);
+    const fruit2 = spawnSingleFruit(session)!;
     resolvePick(session, player.id, fruit2.fruitId);
     endCurrentRound(session);
 
-    expect(player.score).toBe(2);
+    expect(player.score).toBe(FRUIT_POINTS[fruit.emoji] + FRUIT_POINTS[fruit2.emoji]);
     expect(session.status).toBe('ended');
   });
 
@@ -117,7 +118,7 @@ describe('endCurrentRound — multi-round game', () => {
     startRound(session, () => {});
     const player = createPlayer('Ana', 'socket-1');
     session.players.set(player.id, player);
-    const fruit = spawnFruit(session);
+    const fruit = spawnSingleFruit(session)!;
 
     endCurrentRound(session);
     const result = resolvePick(session, player.id, fruit.fruitId);

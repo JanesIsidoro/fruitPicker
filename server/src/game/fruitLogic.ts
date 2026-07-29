@@ -1,33 +1,64 @@
 import { randomUUID, randomInt } from 'node:crypto';
-import { FRUIT_EMOJIS } from '@fruitpicker/shared';
+import { CONCURRENT_FRUIT_COUNT, FRUIT_TYPES, FRUIT_POINTS } from '@fruitpicker/shared';
 import type { PickFailureReason } from '@fruitpicker/shared';
 import type { ActiveFruit, GameSession, Player } from './GameSession.js';
 
-export function spawnFruit(session: GameSession): ActiveFruit {
-  let row = randomInt(session.boardRows);
-  let col = randomInt(session.boardCols);
+function randomEmptyCell(session: GameSession, occupied: Set<string>): { row: number; col: number } | null {
+  const totalCells = session.boardRows * session.boardCols;
+  if (occupied.size >= totalCells) return null;
 
-  const previous = session.activeFruit;
-  if (previous && session.boardRows * session.boardCols > 1) {
-    while (row === previous.row && col === previous.col) {
-      row = randomInt(session.boardRows);
-      col = randomInt(session.boardCols);
-    }
-  }
+  let row: number, col: number, key: string;
+  do {
+    row = randomInt(session.boardRows);
+    col = randomInt(session.boardCols);
+    key = `${row},${col}`;
+  } while (occupied.has(key));
+  return { row, col };
+}
 
-  const emoji = FRUIT_EMOJIS[randomInt(FRUIT_EMOJIS.length)];
+function spawnOne(session: GameSession): ActiveFruit | null {
+  const occupied = new Set(session.activeFruits.map((f) => `${f.row},${f.col}`));
+  const cell = randomEmptyCell(session, occupied);
+  if (!cell) return null;
+
+  const fruitType = FRUIT_TYPES[randomInt(FRUIT_TYPES.length)];
   const fruit: ActiveFruit = {
     fruitId: randomUUID(),
-    row,
-    col,
-    emoji,
+    row: cell.row,
+    col: cell.col,
+    emoji: fruitType.emoji,
     spawnedAt: Date.now(),
   };
-  session.activeFruit = fruit;
+  session.activeFruits.push(fruit);
   return fruit;
 }
 
-export type PickResult = { ok: true; player: Player } | { ok: false; reason: PickFailureReason };
+/**
+ * Fills activeFruits up to CONCURRENT_FRUIT_COUNT (clamped to board capacity). Used at round
+ * start to populate all slots at once. Returns only the newly-spawned fruits.
+ */
+export function spawnFruits(session: GameSession): ActiveFruit[] {
+  const target = Math.min(CONCURRENT_FRUIT_COUNT, session.boardRows * session.boardCols);
+  const spawned: ActiveFruit[] = [];
+  while (session.activeFruits.length < target) {
+    const fruit = spawnOne(session);
+    if (!fruit) break;
+    spawned.push(fruit);
+  }
+  return spawned;
+}
+
+/**
+ * Spawns exactly one fruit to refill a single freed slot after a claim. Returns null if the
+ * board has no empty cells left.
+ */
+export function spawnSingleFruit(session: GameSession): ActiveFruit | null {
+  return spawnOne(session);
+}
+
+export type PickResult =
+  | { ok: true; player: Player; emoji: string; points: number }
+  | { ok: false; reason: PickFailureReason };
 
 /**
  * Server-authoritative race resolution: trusts arrival order at this function, never
@@ -42,14 +73,17 @@ export function resolvePick(session: GameSession, playerId: string, fruitId: str
   if (!player) {
     return { ok: false, reason: 'NOT_A_PLAYER' };
   }
-  if (!session.activeFruit) {
+  if (session.activeFruits.length === 0) {
     return { ok: false, reason: 'NO_ACTIVE_FRUIT' };
   }
-  if (session.activeFruit.fruitId !== fruitId) {
+  const index = session.activeFruits.findIndex((f) => f.fruitId === fruitId);
+  if (index === -1) {
     return { ok: false, reason: 'FRUIT_ALREADY_CLAIMED' };
   }
 
-  session.activeFruit = null;
-  player.score += 1;
-  return { ok: true, player };
+  const [claimed] = session.activeFruits.splice(index, 1);
+  const points = FRUIT_POINTS[claimed.emoji] ?? 0;
+  player.score += points;
+  player.fruitCounts[claimed.emoji] = (player.fruitCounts[claimed.emoji] ?? 0) + 1;
+  return { ok: true, player, emoji: claimed.emoji, points };
 }

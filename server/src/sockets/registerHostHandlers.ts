@@ -14,7 +14,7 @@ import {
 } from '@fruitpicker/shared';
 import { HOST_IP } from '../config.js';
 import { touchSession } from '../game/GameSession.js';
-import { spawnFruit } from '../game/fruitLogic.js';
+import { spawnFruits } from '../game/fruitLogic.js';
 import { endCurrentRound, startRound } from '../game/timer.js';
 import type { GameSession } from '../game/GameSession.js';
 import type { SessionManager } from '../game/SessionManager.js';
@@ -36,8 +36,8 @@ function clamp(value: number, min: number, max: number): number {
 function beginRound(io: IOServer, session: GameSession): void {
   startRound(session, (endedSession) => handleRoundTimeout(io, endedSession));
   broadcastGameStarted(io, session);
-  spawnFruit(session);
-  broadcastFruitSpawned(io, session);
+  const fruits = spawnFruits(session);
+  broadcastFruitSpawned(io, session, fruits);
 }
 
 function handleRoundTimeout(io: IOServer, session: GameSession): void {

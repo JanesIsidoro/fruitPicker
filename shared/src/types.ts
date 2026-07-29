@@ -4,6 +4,7 @@ export interface PlayerView {
   id: string;
   nickname: string;
   score: number;
+  fruitCounts: Record<string, number>;
   connected: boolean;
 }
 
@@ -19,13 +20,13 @@ export interface StandingEntry {
   playerId: string;
   nickname: string;
   score: number;
+  fruitCounts: Record<string, number>;
   rank: number;
 }
 
 export type JoinFailureReason =
   | 'SESSION_NOT_FOUND'
   | 'GAME_ALREADY_STARTED'
-  | 'SESSION_FULL'
   | 'DUPLICATE_NICKNAME'
   | 'INVALID_NICKNAME';
 
