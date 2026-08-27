@@ -11,6 +11,12 @@ import { unlockAudio } from '../audio/soundEngine';
 import { formatRoundDuration } from '../lib/formatRoundDuration';
 import { socket } from '../socket';
 
+// Present only when this tab was opened by gamepoolhub's party-vote handoff
+// (window.open(gameUrl + '?hubOrigin=...')). Used to report the created
+// session's join URL back to the hub so voters can be auto-redirected
+// without scanning a new QR code. Absent on a normal, direct visit.
+const hubOrigin = new URLSearchParams(window.location.search).get('hubOrigin');
+
 export function HomePage() {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
@@ -22,6 +28,16 @@ export function HomePage() {
     setCreating(true);
     socket.connect();
     socket.emit(EVENTS.HOST_CREATE_SESSION, { totalRounds, roundDurationMs }, (res) => {
+      if (hubOrigin) {
+        window.opener?.postMessage(
+          {
+            type: 'GAMEPOOLHUB_ROOM_CREATED',
+            roomCode: res.sessionId,
+            joinUrl: `${window.location.origin}/join/${res.sessionId}`,
+          },
+          hubOrigin
+        );
+      }
       navigate(`/host/${res.sessionId}`, { state: { hostIp: res.hostIp } });
     });
   };
